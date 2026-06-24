@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OIBSIP — Secure Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Animated background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── NAV ── -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-icon">🔐</span>
+        <span class="brand-text">PassForge</span>
+        <span class="brand-badge">OIBSIP</span>
+      </div>
+      <div class="nav-links">
+        <a href="#generator">Generator</a>
+        <a href="#features">Features</a>
+        <a href="#tips">Tips</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-tag">🛡️ Military-Grade Randomness</div>
+      <h1 class="hero-title">
+        Secure Passwords<br />
+        <span class="gradient-text">In One Click</span>
+      </h1>
+      <p class="hero-subtitle">
+        Generate strong, random, and reliable passwords instantly.<br />
+        Powered by Python's <code>secrets</code> module — no data stored, ever.
+      </p>
+      <a href="#generator" class="cta-btn">
+        <span>Generate Password</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="code-card">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-line"><span class="kw">import</span> secrets, string</div>
+        <div class="code-line"><span class="fn">generate</span>(<span class="str">"strong"</span>)</div>
+        <div class="code-line output"><span class="out" id="hero-output">K#9mP@xL2&amp;vQ</span></div>
+        <div class="code-cursor"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── GENERATOR ── -->
+  <section class="section" id="generator">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Generator</span>
+        <h2>Build Your Password</h2>
+        <p>Choose your preferences and get an ultra-secure password instantly.</p>
+      </div>
+
+      <div class="gen-layout">
+        <!-- Controls panel -->
+        <div class="card controls-card">
+          <h3 class="card-title">⚙️ Settings</h3>
+
+          <!-- Length -->
+          <div class="control-group">
+            <label class="control-label">
+              Password Length
+              <span class="length-badge" id="length-display">16</span>
+            </label>
+            <div class="slider-track">
+              <input type="range" id="length-slider" min="4" max="64" value="16" class="slider" />
+              <div class="slider-fill" id="slider-fill"></div>
+            </div>
+            <div class="slider-labels"><span>4</span><span>64</span></div>
+          </div>
+
+          <!-- Character options -->
+          <div class="control-group">
+            <label class="control-label">Character Types</label>
+            <div class="checkboxes">
+              <label class="check-item" id="check-upper">
+                <input type="checkbox" id="uppercase" checked />
+                <span class="checkmark"></span>
+                <span class="check-text">
+                  <strong>ABC</strong> Uppercase
+                </span>
+              </label>
+              <label class="check-item" id="check-lower">
+                <input type="checkbox" id="lowercase" checked />
+                <span class="checkmark"></span>
+                <span class="check-text">
+                  <strong>abc</strong> Lowercase
+                </span>
+              </label>
+              <label class="check-item" id="check-numbers">
+                <input type="checkbox" id="numbers" checked />
+                <span class="checkmark"></span>
+                <span class="check-text">
+                  <strong>123</strong> Numbers
+                </span>
+              </label>
+              <label class="check-item" id="check-symbols">
+                <input type="checkbox" id="symbols" />
+                <span class="checkmark"></span>
+                <span class="check-text">
+                  <strong>#@!</strong> Symbols
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Error message -->
+          <div class="error-msg" id="error-msg" role="alert" aria-live="polite"></div>
+
+          <!-- Actions -->
+          <div class="btn-row">
+            <button class="btn-primary" id="generate-btn">
+              <span class="btn-icon">⚡</span>
+              <span id="btn-label">Generate</span>
+            </button>
+            <button class="btn-ghost" id="clear-btn" title="Clear output">✕ Clear</button>
+          </div>
+        </div>
+
+        <!-- Output panel -->
+        <div class="card output-card">
+          <h3 class="card-title">🔑 Your Password</h3>
+
+          <div class="password-output-wrap">
+            <div class="password-output" id="password-display">
+              <span class="placeholder-text">Your password will appear here...</span>
+            </div>
+            <button class="copy-btn" id="copy-btn" title="Copy to clipboard" disabled>
+              <svg id="copy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <svg id="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Strength meter -->
+          <div class="strength-section">
+            <div class="strength-header">
+              <span class="strength-label">Strength</span>
+              <span class="strength-value" id="strength-text">—</span>
+            </div>
+            <div class="strength-bar">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <div class="strength-ticks">
+              <span>Weak</span><span>Medium</span><span>Strong</span><span>Very Strong</span>
+            </div>
+          </div>
+
+          <!-- Regen button -->
+          <button class="btn-regen" id="regen-btn" disabled>
+            ↻ Regenerate
+          </button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="history-section" id="history-section" style="display:none">
+        <div class="history-header">
+          <h3>📋 Recent Passwords</h3>
+          <button class="clear-history-btn" id="clear-history-btn">Clear All</button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Why PassForge</span>
+        <h2>Built for Security</h2>
+        <p>Everything you need to stay protected online.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feat-icon">🛡️</div>
+          <h4>Cryptographically Secure</h4>
+          <p>Uses Python's <code>secrets</code> module — the same randomness used in cryptographic keys.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">📏</div>
+          <h4>Custom Length</h4>
+          <p>Slide from 4 to 64 characters to match any site's password policy.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">⚡</div>
+          <h4>One-Click Copy</h4>
+          <p>Copy your password to clipboard instantly — no selecting, no highlighting.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">🕵️</div>
+          <h4>Zero Storage</h4>
+          <p>Nothing is logged or saved on the server. Your passwords exist only on your screen.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">🎯</div>
+          <h4>Strength Meter</h4>
+          <p>Real-time feedback — Weak, Medium, Strong, Very Strong — so you always know where you stand.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">📱</div>
+          <h4>Mobile Ready</h4>
+          <p>Fully responsive design works flawlessly on phones, tablets, and desktops.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIPS ── -->
+  <section class="section tips-section" id="tips">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Stay Safe</span>
+        <h2>Security Tips</h2>
+        <p>Simple habits that make a big difference.</p>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-num">01</div>
+          <p>Use a <strong>different password</strong> for every account — a breach on one site won't cascade.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">02</div>
+          <p>Avoid using your <strong>name, birthday, or pet's name</strong> — these are easy for attackers to guess.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">03</div>
+          <p>Aim for at least <strong>12 characters</strong> — longer passwords grow exponentially harder to crack.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">04</div>
+          <p><strong>Mix letters, numbers, and symbols</strong> to dramatically increase the search space for brute-force attacks.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">05</div>
+          <p>Store your passwords in a trusted <strong>password manager</strong> — don't rely on memory or sticky notes.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-num">06</div>
+          <p>Enable <strong>two-factor authentication (2FA)</strong> wherever possible for a second layer of defence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon">🔐</span> PassForge
+      </div>
+      <p class="footer-sub">OIBSIP Python Programming Internship Project</p>
+      <p class="footer-dev">Developed with ❤️ by <strong>Antariksh Dilkhush Sawarbandhe</strong></p>
+      <p class="footer-note">Passwords are generated using Python's <code>secrets</code> module. Nothing is stored.</p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
